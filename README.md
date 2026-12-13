@@ -4,6 +4,8 @@
 
 **Team:** F1 gang  
 **Project creator:** Nilaya Dahal
+Saugat Tiwari
+Shreyash Aryal
 
 ECO QUEST is a sustainability learning experience that helps people explore everyday waste, discover practical reuse ideas, learn sorting habits, and track their learning through small interactive activities.
 
