@@ -4,7 +4,7 @@ Thanks for helping make EcoQuest clearer, safer, and more fun to use.
 
 ## Development setup
 
-Use Node.js 18.17+ and npm. Run `npm install`, then `npm run dev`. Optional image identification uses `OPENAI_API_KEY` and `OPENAI_MODEL` in an untracked `.env.local`; the app still works in labeled demo mode without them.
+The dependency-free standalone app is `index.html` with `app.css` and `app.js`; open it directly, or use `python -m http.server 8000` for camera permission on localhost. The Next.js version uses Node.js 18.17+ and npm: run `npm install`, then `npm run dev`. Optional server-side image identification uses `OPENAI_API_KEY` and `OPENAI_MODEL` in an untracked `.env.local`.
 
 ## Making changes
 
@@ -12,6 +12,7 @@ Use Node.js 18.17+ and npm. Run `npm install`, then `npm run dev`. Optional imag
 - Use TypeScript types for application data and validate API inputs and model output.
 - Keep secrets server-side. Do not commit `.env.local` or real credentials.
 - Clearly label sample data and simulated behavior. Never count a scan as a verified environmental action or invent impact savings.
+- Keep the standalone app runnable without a build step; test light and dark themes and narrow mobile layouts.
 - Keep content safe and practical; direct users to an adult for sharp, electronic, or hazardous items.
 - Update README documentation when implemented behavior changes.
 

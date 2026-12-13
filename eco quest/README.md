@@ -1,47 +1,97 @@
-# EcoQuest — Turn Waste Into Wonder!
+﻿# ECO QUEST
 
-EcoQuest makes waste sorting and sustainable habits feel like a friendly game. Explore an item, learn what it may be made from, try a reuse project, answer a quiz, and build a record of your learning.
+### Turn Waste Into Wonder!
 
-## The problem and solution
+**Team:** F1 gang  
+**Project creator:** Nilaya Dahal
 
-Waste rules can be confusing, and sustainability lessons can feel abstract. EcoQuest pairs practical sorting guidance with approachable missions, short quizzes, XP, levels, streaks, and badges. It treats scans as learning activity; scans do not count as verified recycling or environmental action.
+ECO QUEST is a sustainability learning experience that helps people explore everyday waste, discover practical reuse ideas, learn sorting habits, and track their learning through small interactive activities.
+
+## The problem
+
+Climate change is driven primarily by greenhouse gas emissions. The way products are made, transported, and discarded uses resources and energy, while unmanaged waste can pollute air, soil, and water. When the principles of **Reduce, Reuse, Recycle (3R)** are hard to understand or practice, useful materials may be thrown away and avoidable pollution can increase.
+
+## Who is affected
+
+Pollution and climate change affect communities worldwide. Risks can be greater for people living near dumpsites or polluted waterways, waste collectors and recycling workers, and households with limited access to dependable waste services. Young people and future generations will also experience the long-term effects of climate change and resource loss.
+
+## How ECO QUEST helps
+
+ECO QUEST makes sustainability easier to explore through material sorting guidance, reuse instructions, eco missions, and short quizzes. Users can track their learning and self-reported activities with XP and milestones. The project aims to encourage informed everyday choices; it does not claim to verify recycling or solve climate change.
 
 ## Features
 
-- Home dashboard with XP, levels, streaks, activity totals, and mission shortcuts.
-- Image scanner with preview, validation, category correction, reuse ideas, sorting guidance, and safety notes.
-- Optional OpenAI vision identification through a server-side API route. Without credentials, a clearly labeled demo response is generated from the filename and does not inspect the image.
-- Reuse, recycling, and learning missions with materials, instructions, time, difficulty, completion tracking, and XP.
-- Five-question interactive sorting quiz with explanations and XP rewards.
-- Weekly/all-time sample leaderboard, impact chart, profile editing, and local badges.
-- Responsive desktop sidebar and mobile navigation.
+- **Home:** greeting, level progress, XP, streak, mission shortcuts, and leaderboard preview.
+- **Waste scanner:** sample items, image upload, optional camera capture, category correction, reuse suggestions, sorting tips, and safety notes.
+- **Reuse ideas:** material-based projects with step-by-step procedures. Completing a project records a self-reported action, awards XP, and shows an approximate NPR sale-price range.
+- **Eco missions:** Reuse, Recycle, and Learn activities with instructions, materials, difficulty, estimated time, and XP.
+- **Quick quiz:** multiple-choice questions, immediate explanations, saved scores, and XP rewards.
+- **Leaderboard:** weekly and all-time views with sample players identified as demo users.
+- **Global activity globe:** an interactive, illustrated globe with selectable sample explorers. Locations and scores are fictional demo data; the app does not collect player locations or connect a global player network.
+- **My impact:** locally recorded scans, self-reported reuse actions, learning milestones, and weekly activity.
+- **My profile and themes:** editable profile, badges, progress reset, and saved light/dark theme preference.
+- **Offline eco helper:** a local, rule-based guide for common sorting and reuse questions. It works without a network or AI model and does not replace local waste guidance.
+- **Portable build:** the root `index.html` includes the standalone app styles and JavaScript in one file.
 
-Progress is stored in the current browser using local storage. The leaderboard and chart data are illustrative; there is no shared account system, database, verified recycling record, or actual community ranking.
+## Application flow
+
+```mermaid
+flowchart TD
+    A[Open ECO QUEST] --> B[Home dashboard]
+    B --> C{Choose an activity}
+    C --> D[Waste scanner]
+    C --> E[Eco missions]
+    C --> F[Quick quiz]
+    C --> G[Leaderboard]
+    C --> H[My impact and profile]
+    D --> I[Select sample, upload, or camera]
+    I --> J[Review suggested material]
+    J --> K[Check sorting and reuse guidance]
+    K --> L[Explore a project and instructions]
+    L --> M{Complete project?}
+    M -->|Yes| N[Record self-reported action and award XP]
+    N --> O[Show approximate NPR price range]
+    M -->|Later| P[Continue exploring]
+    E --> Q[Read and complete a mission]
+    Q --> R[Update XP and activity]
+    F --> S[Answer quiz and save score]
+    R --> T[Save progress in this browser]
+    S --> T
+    O --> T
+    T --> H
+```
+
+The leaderboard includes a second interactive globe view. Its sample players are illustrative content rather than real people or synchronized activity.
 
 ## Technology
 
-Next.js 14, React 18, TypeScript, Tailwind CSS, Lucide React, Framer Motion, Recharts, OpenAI Node SDK, and Zod. The app uses local demo persistence; no database is configured.
-
-## Project contributions
-
-OpenAI Codex contributed to the initial application implementation and project documentation, including the dashboard and navigation, scanner API and demo fallback, missions, quiz, profile and impact views, styling, and contributor guides. A project maintainer should review and run the application before release.
-
-## Architecture
-
-The interface is a client-side Next.js page with reusable mission/stat components. `src/app/api/identify/route.ts` validates uploads, calls the vision model only on the server when configured, validates model JSON with Zod, and otherwise responds with a filename-based demo result. API keys are never read by browser code.
-
-## Project structure
-
-```text
-src/app/                 App Router page, global styles, and API route
-src/app/api/identify/    Image identification endpoint
-.env.example             Optional server configuration template
-README.md                Project overview and setup
-CONTRIBUTING.md          Contributor workflow
-AGENTS.md                Repository-specific contributor guide
-```
+The portable app uses HTML, CSS custom properties, and vanilla JavaScript. The optional Next.js App Router application uses React, TypeScript, Tailwind CSS, Framer Motion, Recharts, Lucide React, Zod, and the OpenAI Node SDK. The vision API runs server-side; API keys must never be placed in browser code.
 
 ## Run locally
+
+### Portable standalone version
+
+Open `index.html` in a modern browser, or extract `EcoQuest-Portable.zip` and open the included `index.html`. No package installation is needed. Progress is saved in that browser only.
+
+To test camera access over HTTP, run this from the project folder:
+
+```bash
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`. Camera access depends on browser permissions; sample and upload options are also available.
+
+### Rebuild the portable version
+
+After changing `index.template.html`, `app.css`, or `app.js`, run:
+
+```bash
+node build-standalone.mjs
+```
+
+Share the regenerated root `index.html` or portable ZIP.
+
+### Next.js development version
 
 Requirements: Node.js 18.17+ and npm.
 
@@ -50,35 +100,62 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Check the production app with `npm run typecheck`, `npm run lint`, and `npm run build`.
+Open `http://localhost:3000`. Available checks are `npm run typecheck`, `npm run lint`, and `npm run build`.
 
-## Optional AI setup
+## AI and demo behavior
 
-Copy `.env.example` to `.env.local` and set:
+The standalone scanner provides a demo suggestion based on the selected sample or uploaded filename. It does not analyze image pixels and does not upload the image. Users can correct the suggested category manually.
+
+The portable eco helper also runs entirely in the browser. It matches common topics to built-in guidance; it is not a locally running language model and does not send questions to a service.
+
+The Next.js API route at `src/app/api/identify/route.ts` can use an OpenAI vision model when configured. Copy `.env.example` to `.env.local` and provide server-side settings:
 
 ```env
 OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-4o-mini
 ```
 
-Restart the dev server after changing environment variables. Keep `.env.local` private; it is ignored by Git. Without a key, the scanner uses its labeled demo mode. Demo mode infers a possible category from the uploaded filename, does not analyze image pixels, and is not real AI identification. Results from either mode are suggestions; check local rules and ask an adult about hazardous items.
+Restart the dev server after changing environment values. Without a key, the API uses its labeled demo fallback. Do not commit `.env.local` or expose secrets.
 
-## Workflow
+## Data and estimate limitations
 
-Choose a mission or upload an image from the scanner. Review sorting and safety guidance, correct the category if needed, then explore missions and quizzes. Completed missions and quiz XP update the local profile. No scan automatically records recycling.
+Profile and activity progress use browser `localStorage`; there are no user accounts, cloud sync, or shared live leaderboard. A different browser or computer has separate progress. A scan is exploratory activity, not proof of recycling, and completing a reuse project is self-reported.
+
+NPR sale-price ranges are rough examples, not quotes, profit estimates, or promises of a buyer. Actual value depends on materials, labor, quality, buyer, and location. The demo CO2e estimate uses a simple illustrative factor and is not measured or verified environmental impact.
+
+## Hosting
+
+The standalone build can be hosted as a static site, including with GitHub Pages. Publish the generated root `index.html`; the GitHub file preview (`blob` or `raw`) is not the deployed website. GitHub Pages setup is documented in [GitHub's publishing source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). The optional Next.js API requires a server-capable host and server-side environment variables.
+
+## Project structure
+
+```text
+index.html                 Self-contained portable app
+index.template.html        Portable HTML source shell
+app.css                    Standalone themes and responsive styles
+app.js                     Standalone interactions and local persistence
+build-standalone.mjs       Single-file build script
+EcoQuest-Portable.zip      Portable download package
+START-HERE.txt             Quick start instructions
+src/app/                   Next.js pages, layout, and styles
+src/app/api/identify/      Optional server-side vision endpoint
+.env.example               Optional API configuration template
+```
 
 ## Screenshots
 
-Add current screenshots here when available. No screenshots are included yet.
+Add screenshots of the finished application here when available.
 
-## Planned enhancements
+## Contributors and credits
 
-Shared user accounts and database persistence, location-aware recycling references, richer activity history, and a verified-action workflow are not implemented.
+- **Project creator:** Nilaya Dahal
+- **Team:** F1 gang
+- **AI collaborators:** Gemini, ChatGPT, and OpenAI Codex are credited for assistance with ideation, implementation, debugging, and documentation.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Use focused changes, document behavior changes, and run the type, lint, and production build checks before opening a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Keep demo behavior clearly labeled, avoid unsupported environmental claims, and run relevant checks before submitting changes.
 
 ## License
 
-No license has been selected. All rights remain with the project owner until a license is added.
+No license has been selected yet. All rights remain with the project owner until a license is added.

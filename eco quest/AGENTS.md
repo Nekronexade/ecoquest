@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a Next.js App Router project. The main responsive experience and reusable page components live in `src/app/page.tsx`; shared styles are in `src/app/globals.css`; the document shell and metadata are in `src/app/layout.tsx`. The image identification endpoint is `src/app/api/identify/route.ts`. Root configuration files define TypeScript, Tailwind, PostCSS, and Next.js. `README.md` documents setup and implemented behavior; `CONTRIBUTING.md` describes the contribution workflow. There is no separate test or asset directory yet.
+This repository includes a self-contained browser app in root `index.html`. Edit its source shell in `index.template.html`, styles in `app.css`, and interaction logic in `app.js`, then rebuild the distributable with `node build-standalone.mjs`. The full Next.js App Router experience and reusable page components live in `src/app/page.tsx`; shared styles are in `src/app/globals.css`; the document shell and metadata are in `src/app/layout.tsx`. The optional image identification endpoint is `src/app/api/identify/route.ts`. Root configuration files define TypeScript, Tailwind, PostCSS, and Next.js. `README.md` documents setup and implemented behavior; `CONTRIBUTING.md` describes the contribution workflow. There is no separate automated test suite yet.
 
 ## Build, Test, and Development Commands
 

@@ -1,0 +1,22 @@
+﻿ECO QUEST PORTABLE DEMO
+
+1. Extract this zip to a folder.
+2. Open index.html in a modern browser.
+
+This index.html is self-contained. You do not need Node.js, npm, an internet
+connection, app.css, or app.js to open the demo.
+
+Use the Leaderboard section to explore the interactive globe. Its players and
+locations are fictional examples, not live users. The Eco helper button opens
+an offline guide with built-in sorting and reuse tips; it is not a language
+model and does not send your questions anywhere.
+
+If the browser shows HTML source text, open the downloaded file itself instead
+of the GitHub repository preview or Raw view. For a public website, publish the
+file with GitHub Pages and open the Pages URL.
+
+The profile, XP, scans, and quiz scores are stored in the current browser only.
+They do not transfer or sync to another computer. Scanner identification is a
+clearly labeled demo estimate based on the sample or file name, not image AI.
+Camera access can be restricted for local files; sample items and image upload
+remain available.
