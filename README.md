@@ -2,7 +2,7 @@
 
 ### Turn Waste Into Wonder!
 
-**Team:** F1 gang  
+**Team:** 28: F1 gang  
 **Project creator:** Nilaya Dahal,
 Saugat Tiwari,
 Shreyash Aryal
@@ -145,7 +145,8 @@ Add screenshots of the finished application here when available.
 ## Contributors and credits
 
 - **Project creator:** Nilaya Dahal
-- **Team:** F1 gang
+- **Team:** 28: F1 gang
+- 
 - **AI collaborators:** Gemini, ChatGPT, and OpenAI Codex are credited for assistance with ideation, implementation, debugging, and documentation.
 
 ## Contributing
