@@ -2,8 +2,8 @@
 
 ### Turn Waste Into Wonder!
 
-**Team:** F1 gang  
-**Project creator:** Nilaya Dahal
+**Team:** 28: F1 gang  
+**Project creator:** Nilaya Dahal, Saugat Tiwari, Shreyash Aryal
 
 ECO QUEST is a sustainability learning experience that helps people explore everyday waste, discover practical reuse ideas, learn sorting habits, and track their learning through small interactive activities.
 
@@ -159,12 +159,23 @@ src/app/api/identify/      Optional server-side vision endpoint
 
 ## Screenshots
 
-Add screenshots of the finished application here when available.
+<img width="1903" height="875" alt="Screenshot 2026-12-13 153814" src="https://github.com/user-attachments/assets/2ac5c68c-7f48-4bd6-99bf-09c50c156db5" />
+<img width="1917" height="856" alt="Screenshot 2026-12-13 154314" src="https://github.com/user-attachments/assets/14817f26-b605-4925-9801-4fc0fa3a05cd" />
+<img width="1180" height="702" alt="Screenshot 2026-12-13 154250" src="https://github.com/user-attachments/assets/05cd7d1d-1bea-47c6-9f6e-dd336832adb8" />
+<img width="1306" height="807" alt="Screenshot 2026-12-13 154227" src="https://github.com/user-attachments/assets/c9fbfa6e-ed0b-4d53-8f4c-8903833e4f76" />
+<img width="1372" height="727" alt="Screenshot 2026-12-13 154210" src="https://github.com/user-attachments/assets/5ef54499-95ca-487f-b6ab-2686b175d413" />
+<img width="1408" height="736" alt="Screenshot 2026-12-13 154134" src="https://github.com/user-attachments/assets/bbd9ab3f-4293-4e58-9a86-a09cc8ee58c0" />
+<img width="662" height="787" alt="Screenshot 2026-12-13 154110" src="https://github.com/user-attachments/assets/7ea8a13b-1c23-417f-b67d-ae6dff32b373" />
+<img width="1440" height="757" alt="Screenshot 2026-12-13 154051" src="https://github.com/user-attachments/assets/e05afebf-95d8-4328-be47-78223ad32117" />
+<img width="1427" height="707" alt="Screenshot 2026-12-13 154028" src="https://github.com/user-attachments/assets/d323a3ce-128f-4af5-a0ee-e0027f505dd3" />
+
+https://drive.google.com/file/d/1oDTRRWj0OEzgWzWkAI1LVHKpA0lPAC_N/view?usp=drive_link
+
 
 ## Contributors and credits
 
-- **Project creator:** Nilaya Dahal
-- **Team:** F1 gang
+- **Project creator:** Nilaya Dahal, Saugat Tiwari, Shreyash Aryal
+- **Team:** 28: F1 gang
 - **AI collaborators:** Gemini, ChatGPT, and OpenAI Codex are credited for assistance with ideation, implementation, debugging, and documentation.
 
 ## Contributing
