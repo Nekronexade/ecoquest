@@ -140,7 +140,8 @@ src/app/api/identify/      Optional server-side vision endpoint
 
 ## Screenshots
 
-Add screenshots of the finished application here when available.
+![Uploading Screenshot 2026-12-13 153814.png…]()
+
 
 ## Contributors and credits
 
