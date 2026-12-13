@@ -21,10 +21,14 @@ ECO QUEST makes sustainability easier to explore through material sorting guidan
 
 ## Features
 
+The feature list below describes the root portable app (`index.html`), which is the recommended build for downloading and demoing. The optional Next.js app is a separate implementation and does not yet mirror every portable feature.
+
 - **Home:** greeting, level progress, XP, streak, mission shortcuts, and leaderboard preview.
-- **Waste scanner:** sample items, image upload, optional camera capture, category correction, reuse suggestions, sorting tips, and safety notes.
+- **Waste scanner:** sample items, image upload, optional camera capture with an animated scan reticle, category correction, reuse suggestions, sorting tips, and a self-reported Capture & Sort encounter.
 - **Reuse ideas:** material-based projects with step-by-step procedures. Completing a project records a self-reported action, awards XP, and shows an approximate NPR sale-price range.
 - **Eco missions:** Reuse, Recycle, and Learn activities with instructions, materials, difficulty, estimated time, and XP.
+- **Eco-Dex:** seven original inline SVG eco-creatures linked to waste categories. Unfound spirits appear as silhouettes; unique scans, sorting missions, reuse projects, and demo radar drops unlock creatures and evolve them through three stages.
+- **Eco-Radar:** interactive nearby demo drops with simulated check-ins and XP. Optional browser geolocation centers the demo radar for that session; it does not locate real services or save coordinates.
 - **Quick quiz:** multiple-choice questions, immediate explanations, saved scores, and XP rewards.
 - **Leaderboard:** weekly and all-time views with sample players identified as demo users.
 - **Global activity globe:** an interactive, illustrated globe with selectable sample explorers. Locations and scores are fictional demo data; the app does not collect player locations or connect a global player network.
@@ -44,9 +48,13 @@ flowchart TD
     C --> F[Quick quiz]
     C --> G[Leaderboard]
     C --> H[My impact and profile]
+    C --> U[Eco-Dex collection]
+    C --> V[Eco-Radar demo drops]
     D --> I[Select sample, upload, or camera]
     I --> J[Review suggested material]
     J --> K[Check sorting and reuse guidance]
+    K --> W[Capture and sort]
+    W --> X[Unlock or evolve eco-creature]
     K --> L[Explore a project and instructions]
     L --> M{Complete project?}
     M -->|Yes| N[Record self-reported action and award XP]
@@ -57,11 +65,16 @@ flowchart TD
     F --> S[Answer quiz and save score]
     R --> T[Save progress in this browser]
     S --> T
+    V --> Y[Claim simulated spot and bonus XP]
+    Y --> X
+    X --> T
     O --> T
     T --> H
 ```
 
 The leaderboard includes a second interactive globe view. Its sample players are illustrative content rather than real people or synchronized activity.
+
+The Eco-Dex keeps per-creature unique encounter keys in local progress. Each species appears after its first encounter and evolves at three and six unique item or activity encounters. Eco-Radar claim rewards are also saved locally and cannot be claimed twice from the same profile.
 
 ## Technology
 
@@ -119,7 +132,9 @@ Restart the dev server after changing environment values. Without a key, the API
 
 ## Data and estimate limitations
 
-Profile and activity progress use browser `localStorage`; there are no user accounts, cloud sync, or shared live leaderboard. A different browser or computer has separate progress. A scan is exploratory activity, not proof of recycling, and completing a reuse project is self-reported.
+Profile, XP, Eco-Dex evolutions, claimed Eco-Radar drops, and activity progress use browser `localStorage`; there are no user accounts, cloud sync, or shared live leaderboard. A different browser or computer has separate progress. A scan is exploratory activity, not proof of recycling, and completing a reuse project or simulated radar check-in is self-reported demo activity.
+
+Eco-Radar uses fictional activity pins. If the user explicitly grants browser location access, the browser coordinates are held in memory only to center the simulated radar and calculate approximate distances; they are not uploaded or persisted. Without location permission, Demo Neighborhood works as the default.
 
 NPR sale-price ranges are rough examples, not quotes, profit estimates, or promises of a buyer. Actual value depends on materials, labor, quality, buyer, and location. The demo CO2e estimate uses a simple illustrative factor and is not measured or verified environmental impact.
 

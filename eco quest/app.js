@@ -88,8 +88,19 @@
     'Mixed waste': { emoji: '♻️', reuse: ['Check if any part can be safely reused.', 'Separate materials only when it is safe and practical.'], recycle: 'This looks like mixed material in the demo. Check local sorting guidance before disposal.', safety: 'Ask an adult if the item is sharp, leaking, electronic, or unfamiliar.' },
   };
 
+  const ecoCreatures = [
+    { id: 'plastic', name: 'Plastip', kind: 'Plastic', hint: 'Meet a clean bottle or sturdy plastic container.', color: '#48c7d4', accent: '#ffe27a', body: 'M72 22 Q93 22 93 42 L89 94 Q87 108 65 108 L43 108 Q33 105 36 90 L42 43 Q43 24 57 24 Z', detail: '<path d="M51 24V15h26v9M47 47h39"/><path d="M33 57l-12 13 13 8m57-21 13 13-12 8"/>' },
+    { id: 'glass', name: 'Jarlight', kind: 'Glass', hint: 'Discover a clean jar or glass container.', color: '#8c83f6', accent: '#b7fff0', body: 'M50 24 Q50 18 64 18 Q78 18 78 24 L78 35 Q93 48 90 77 Q87 106 64 110 Q41 106 38 77 Q35 48 50 35 Z', detail: '<path d="M50 25h28M47 43h34M29 65h10m50 0h10"/><path d="M54 82q10 9 20 0"/>' },
+    { id: 'paper', name: 'Foldleaf', kind: 'Paper & Cardboard', hint: 'Find clean paper, a box, or cardboard scraps.', color: '#f7b94b', accent: '#fff3bc', body: 'M64 17 93 45 83 94 64 111 42 94 34 46Z', detail: '<path d="m64 18-2 38 30-11M62 56 42 94m20-38 21 38M47 66l17 10 17-10"/><path d="M32 50 20 43m76 7 12-7"/>' },
+    { id: 'organic', name: 'Compostle', kind: 'Organic & Compost', hint: 'Explore fruit or vegetable scraps for composting.', color: '#72c76b', accent: '#f5d87d', body: 'M64 34 C31 34 31 62 36 85 Q41 108 64 108 Q87 108 92 85 C97 62 97 34 64 34Z', detail: '<path d="M63 36C45 15 52 8 63 18c10-15 22-9 9 8M39 49q-18-20-23-3 8 14 23 10m50-7q18-20 23-3-8 14-23 10"/><path d="M55 82q9 8 18 0"/>' },
+    { id: 'metal', name: 'Tincanopy', kind: 'Metal', hint: 'Spot a clean can or other recyclable metal item.', color: '#f28667', accent: '#ffd978', body: 'M41 30 Q64 18 87 30 L89 91 Q64 111 39 91Z', detail: '<path d="M42 32q22 15 44 0M40 89q24 15 48 0M47 51h34"/><path d="m33 54-11 12 13 9m60-21 11 12-13 9"/>' },
+    { id: 'ewaste', name: 'Voltbud', kind: 'E-Waste', hint: 'Learn the safe way to handle an old battery or device.', color: '#8d72e8', accent: '#8bf2d0', body: 'M43 30 Q43 23 53 23 H75 Q85 23 85 30 V92 Q85 103 74 103 H54 Q43 103 43 92Z', detail: '<path d="M56 23v-8h16v8M64 42 52 67h12l-5 21 18-29H65Z"/><path d="M32 51h11m42 0h11"/>' },
+    { id: 'wonder', name: 'Wonderloom', kind: 'Upcycle Wonder', hint: 'Complete a reuse project to awaken this rare spirit.', color: '#ed78a1', accent: '#ffe37a', body: 'M64 15 76 36 100 30 94 53 113 68 91 80 94 105 68 97 52 114 43 90 18 88 32 67 19 47 46 44Z', detail: '<path d="M48 61q16-13 32 0M50 79q14 15 28 0M64 48v-7m-17 48-8 8m42-8 8 8"/>' },
+  ];
+  const creatureForCategory = { Plastic: 'plastic', Glass: 'glass', Paper: 'paper', Cardboard: 'paper', 'Organic waste': 'organic', Metal: 'metal', 'Electronic waste': 'ewaste', Textiles: 'wonder', 'Mixed waste': 'wonder', Upcycle: 'wonder' };
+  const creatureThresholds = [1, 3, 6];
   const today = () => new Date().toISOString().slice(0, 10);
-  const makeDefaults = () => ({ name: '', avatar: '🍓', xp: 0, streak: 1, lastVisit: today(), completedMissions: [], missionDates: {}, scanHistory: [], legacyScans: 0, recycledItemKeys: [], quizRuns: [], xpRewardedQuestions: [], quizFinishRewarded: false, xpHistory: [], actionHistory: [] });
+  const makeDefaults = () => ({ name: '', avatar: '🍓', xp: 0, streak: 1, lastVisit: today(), completedMissions: [], missionDates: {}, scanHistory: [], legacyScans: 0, recycledItemKeys: [], quizRuns: [], xpRewardedQuestions: [], quizFinishRewarded: false, xpHistory: [], actionHistory: [], ecoDex: {}, claimedRadarSpots: [] });
   function loadState() {
     let raw = null;
     try {
@@ -113,6 +124,8 @@
     migrated.quizFinishRewarded = Boolean(raw.quizFinishRewarded ?? raw.quizFinished);
     migrated.xpHistory = Array.isArray(raw.xpHistory) ? raw.xpHistory : [];
     migrated.actionHistory = Array.isArray(raw.actionHistory) ? raw.actionHistory : [];
+    migrated.ecoDex = raw.ecoDex && typeof raw.ecoDex === 'object' && !Array.isArray(raw.ecoDex) ? raw.ecoDex : {};
+    migrated.claimedRadarSpots = Array.isArray(raw.claimedRadarSpots) ? [...new Set(raw.claimedRadarSpots.filter(id => ['litter-loop', 'sort-stop', 'upcycle-bounty'].includes(id)))] : [];
     const last = migrated.lastVisit;
     if (last && last !== today()) {
       const gap = Math.round((Date.parse(today()) - Date.parse(last)) / 86400000);
@@ -133,6 +146,9 @@
   let quizCorrect = 0;
   let quizFinished = false;
   let leaderboardMode = 'week';
+  let radarPosition = null;
+  let radarStatus = 'Demo Neighborhood is ready. Nearby pins are simulated for play.';
+  let lastSpiritCatch = null;
   let cameraStream = null;
   let previewUrl = '';
   let cameraMessage = '';
@@ -149,6 +165,91 @@
     levels.forEach((entry, i) => { if (state.xp >= entry[1]) index = i; });
     return { name: levels[index][0], floor: levels[index][1], next: levels[index + 1]?.[1] ?? levels[index][1], number: index + 1 };
   };
+  function getCreatureProgress(id) {
+    const value = state.ecoDex[id];
+    const sources = value && Array.isArray(value.sources) ? value.sources : [];
+    return { sources: [...new Set(sources.filter(source => typeof source === 'string'))] };
+  }
+  function backfillEcoDex() {
+    const add = (creatureId, source) => {
+      if (!source || !ecoCreatures.some(item => item.id === creatureId)) return;
+      const progress = getCreatureProgress(creatureId);
+      if (!progress.sources.includes(source)) progress.sources.push(source);
+      state.ecoDex[creatureId] = progress;
+    };
+    state.scanHistory.filter(scan => scan.logged && scan.sourceKey).forEach(scan => add(creatureForCategory[scan.category] || 'wonder', scan.sourceKey));
+    state.actionHistory.filter(action => action.type === 'reuse' && action.sourceKey).forEach(action => add('wonder', action.sourceKey));
+    state.completedMissions.forEach(id => {
+      const mission = missions.find(item => item.id === Number(id));
+      if (!mission || mission.category === 'LEARN') return;
+      const title = mission.title.toLowerCase();
+      const category = title.includes('bottle') ? 'Plastic' : title.includes('glass') ? 'Glass' : title.includes('cardboard') ? 'Cardboard' : title.includes('paper') ? 'Paper' : null;
+      if (category) add(creatureForCategory[category], `mission:${mission.id}`);
+      if (mission.category === 'REUSE') add('wonder', `mission:${mission.id}`);
+    });
+  }
+  backfillEcoDex();
+  function creatureStage(count) { return count >= creatureThresholds[2] ? 3 : count >= creatureThresholds[1] ? 2 : count >= creatureThresholds[0] ? 1 : 0; }
+  function recordCreatureCapture(category, sourceKey) {
+    const id = creatureForCategory[category] || 'wonder';
+    const creature = ecoCreatures.find(item => item.id === id);
+    const progress = getCreatureProgress(id);
+    if (progress.sources.includes(sourceKey)) return null;
+    const beforeStage = creatureStage(progress.sources.length);
+    progress.sources.push(sourceKey);
+    const stage = creatureStage(progress.sources.length);
+    state.ecoDex[id] = progress;
+    const bonus = 5 + (beforeStage === 0 ? 10 : 0) + (stage > beforeStage ? (stage === 2 ? 10 : stage === 3 ? 20 : 0) : 0);
+    awardXP(bonus, `${creature.name} discovery`);
+    return { creature, stage, beforeStage, count: progress.sources.length, xp: bonus };
+  }
+  function creatureArtwork(creature, stage = 0) {
+    const unknown = stage === 0;
+    const aura = stage >= 3 ? '<circle class="creature-aura" cx="64" cy="64" r="55"/><path class="creature-crown" d="m48 28 5-12 11 9 11-9 5 12"/>' : stage === 2 ? '<path class="creature-aura" d="M28 47q-10 17 0 34m72-34q10 17 0 34"/><path class="creature-spark" d="m27 32 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM100 29l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>' : '';
+    return `<svg class="creature-svg stage-${stage} ${unknown ? 'unknown' : ''}" viewBox="0 0 128 128" role="img" aria-label="${unknown ? 'Unknown eco-creature silhouette' : `${creature.name}, evolution stage ${stage}`}">${aura}<path class="creature-body" d="${creature.body}"/><g class="creature-detail">${creature.detail}</g><ellipse class="creature-eye" cx="55" cy="64" rx="3.2" ry="4.4"/><ellipse class="creature-eye" cx="73" cy="64" rx="3.2" ry="4.4"/><path class="creature-smile" d="M57 76q7 6 14 0"/></svg>`;
+  }
+  function ecoDexPage() {
+    const caught = ecoCreatures.filter(item => creatureStage(getCreatureProgress(item.id).sources.length) > 0).length;
+    const totalCaptures = ecoCreatures.reduce((sum, item) => sum + getCreatureProgress(item.id).sources.length, 0);
+    const cards = ecoCreatures.map(creature => {
+      const count = getCreatureProgress(creature.id).sources.length;
+      const stage = creatureStage(count);
+      const threshold = stage === 0 ? creatureThresholds[0] : stage === 1 ? creatureThresholds[1] : creatureThresholds[2];
+      const stageNames = ['Mysterious', 'Sprout', 'Grove', 'Guardian'];
+      const next = stage < 3 ? `${count}/${threshold} discoveries to ${stageNames[stage + 1]}` : 'Fully evolved · Eco Guardian';
+      return `<article class="dex-card ${stage ? 'discovered' : 'undiscovered'}" style="--creature-color:${creature.color};--creature-accent:${creature.accent}"><div class="dex-art">${creatureArtwork(creature, stage)}<span class="dex-stage">${stage ? `STAGE ${stage}` : 'UNKNOWN'}</span></div><div class="dex-info"><div class="eyebrow">${stage ? escapeHTML(creature.kind.toUpperCase()) : 'HIDDEN SPECIES'}</div><h3>${stage ? escapeHTML(creature.name) : '???'}</h3><p>${stage ? `${escapeHTML(creature.kind)} spirit · ${stageNames[stage]}` : escapeHTML(creature.hint)}</p><div class="dex-progress"><span style="width:${stage === 3 ? 100 : Math.min(100, count / threshold * 100)}%"></span></div><small>${next}</small>${stage ? `<button class="secondary-button" data-page="scanner">Find another encounter</button>` : `<button class="secondary-button" data-page="scanner">Discover this spirit</button>`}</div></article>`;
+    }).join('');
+    return `${pageHead('YOUR ECO-CREATURE COLLECTION', 'Eco-Dex', 'Discover eco-spirits by scanning, sorting, and completing reuse projects.')}<div class="dex-summary"><div><strong>${caught}<span> / ${ecoCreatures.length}</span></strong><small>spirits discovered</small></div><div><strong>${totalCaptures}</strong><small>unique encounters</small></div><div class="dex-summary-tip">✨ New item categories unlock spirits. Discoveries from the same item only count once.</div></div><div class="dex-grid">${cards}</div><div class="notice dex-hint">Capture progress is saved on this device. Stage 1 appears on discovery; stages 2 and 3 evolve after 3 and 6 unique encounters.</div>`;
+  }
+
+  const radarSpots = [
+    { id: 'litter-loop', name: 'Litter Encounter', kind: 'Spot a loose recyclable', icon: '🧴', xp: 25, category: 'Plastic', x: 25, y: 35, meters: 120, color: 'coral' },
+    { id: 'sort-stop', name: 'Recycling Drop-off', kind: 'Practice paper sorting', icon: '📦', xp: 30, category: 'Cardboard', x: 68, y: 29, meters: 280, color: 'blue' },
+    { id: 'upcycle-bounty', name: 'Upcycle Bounty', kind: 'Try a reuse project', icon: '✨', xp: 40, category: 'Upcycle', x: 52, y: 72, meters: 450, color: 'gold' },
+  ];
+  function distanceBetween(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLon = (b.lon - a.lon) * rad;
+    const part = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 6371000 * 2 * Math.atan2(Math.sqrt(part), Math.sqrt(1 - part));
+  }
+  function spotDistance(spot) {
+    if (!radarPosition) return spot.meters;
+    const bearing = (spot.x * 3 + spot.y * 2) * Math.PI / 180;
+    const distance = spot.meters;
+    const lat = radarPosition.lat + (distance * Math.cos(bearing)) / 111320;
+    const lon = radarPosition.lon + (distance * Math.sin(bearing)) / (111320 * Math.max(.2, Math.cos(radarPosition.lat * Math.PI / 180)));
+    return Math.round(distanceBetween(radarPosition, { lat, lon }));
+  }
+  function radarPage() {
+    const pins = radarSpots.map(spot => `<button class="radar-pin ${spot.color} ${state.claimedRadarSpots.includes(spot.id) ? 'claimed' : ''}" data-radar-select="${spot.id}" style="left:${spot.x}%;top:${spot.y}%" aria-label="${escapeHTML(spot.name)}, ${spotDistance(spot)} meters away">${spot.icon}</button>`).join('');
+    const cards = radarSpots.map(spot => {
+      const claimed = state.claimedRadarSpots.includes(spot.id);
+      return `<article class="radar-drop ${spot.color}"><div class="radar-drop-icon">${spot.icon}</div><div class="radar-drop-copy"><div class="eyebrow">${spotDistance(spot)} m · ${radarPosition ? 'SIMULATED NEAR YOU' : 'DEMO NEIGHBORHOOD'}</div><h3>${escapeHTML(spot.name)}</h3><p>${escapeHTML(spot.kind)} · +${spot.xp} XP</p></div><button class="${claimed ? 'secondary-button' : 'primary'}" data-radar-claim="${spot.id}" ${claimed ? 'disabled' : ''}>${claimed ? 'Claimed ✓' : 'Simulate walk & check in'}</button></article>`;
+    }).join('');
+    return `${pageHead('NEARBY ECO ADVENTURES', 'Eco-Radar', 'Find playful nearby drops and collect bonus encounters.')}<section class="radar-panel panel"><div class="radar-heading"><div><span class="radar-live-dot"></span><b>${radarPosition ? 'GPS-centered demo radar' : 'Demo Neighborhood'}</b><p id="radarStatus" role="status">${escapeHTML(radarStatus)}</p></div><button class="secondary-button" id="useLocation">${radarPosition ? 'Refresh location' : 'Use my location'}</button></div><div class="radar-map"><div class="radar-ring ring-one"></div><div class="radar-ring ring-two"></div><div class="radar-ring ring-three"></div><div class="radar-center">📍<small>YOU</small></div>${pins}<span class="radar-map-label">${radarPosition ? 'SIMULATED DROPS · SESSION ONLY' : 'DEMO MAP · NO LOCATION NEEDED'}</span></div><div class="radar-map-legend"><span>✦ Simulated activity spots</span><span>Distances are approximate</span></div></section><div class="radar-list-heading"><div><div class="eyebrow">EXPLORE AND COLLECT</div><h2>Nearby drops</h2></div><span>${state.claimedRadarSpots.length}/${radarSpots.length} claimed</span></div><div class="radar-drop-list">${cards}</div><div class="notice radar-note">Eco-Radar spots are demo activities, not verified recycling sites or reports of real litter. Location access is optional; coordinates stay in memory for this browser session and are never saved.</div>`;
+  }
   function toast(message) {
     const root = $('#toastRoot');
     if (!root) return;
@@ -192,6 +293,12 @@
     state.completedMissions.push(mission.id);
     state.missionDates[mission.id] = today();
     state.actionHistory.push({ date: today(), type: mission.category === 'REUSE' ? 'reuse' : mission.category === 'RECYCLE' ? 'sorting-learning' : 'learning', title: mission.title, itemCount: mission.category === 'REUSE' ? 1 : 0 });
+    if (mission.category !== 'LEARN') {
+      const title = mission.title.toLowerCase();
+      const category = title.includes('bottle') ? 'Plastic' : title.includes('glass') ? 'Glass' : title.includes('cardboard') ? 'Cardboard' : title.includes('paper') ? 'Paper' : null;
+      if (category) recordCreatureCapture(category, `mission:${mission.id}`);
+      if (mission.category === 'REUSE') recordCreatureCapture('Upcycle', `mission:${mission.id}`);
+    }
     awardXP(mission.xp, `Mission: ${mission.title}`);
     $('#modalRoot').innerHTML = '';
     render();
@@ -239,8 +346,10 @@
     const record = hideScanResult ? null : (state.scanHistory.find(item => item.id === lastScanId) || state.scanHistory[0]);
     lastScanId = record?.id || null;
     const detail = record ? categoryDetails[record.category] || categoryDetails['Mixed waste'] : null;
-    const resultMarkup = record ? `<div class="result"><div class="result-top"><span style="font-size:30px">${record.emoji || detail.emoji}</span><span class="result-category">${escapeHTML(record.category)}</span></div><h2>${escapeHTML(record.name)}</h2><p><b>Likely material:</b> ${escapeHTML(record.category)} · <span class="demo">DEMO SUGGESTION</span></p><p class="profile-note">Simulated from your file name or chosen sample; image pixels are not analyzed. No image leaves this browser.</p><h4>Reuse ideas</h4><ul>${detail.reuse.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul><h4>Recycling guidance</h4><p>${escapeHTML(detail.recycle)}</p><div class="notice">🛡 ${escapeHTML(detail.safety)}</div><label class="profile-note" for="correctCat">Correct the category if needed</label><select id="correctCat">${Object.keys(categoryDetails).map(category => `<option ${record.category === category ? 'selected' : ''}>${escapeHTML(category)}</option>`).join('')}</select>${productIdeasMarkup(record)}<div class="result-actions">${record.logged ? `<span class="log-status">${record.rewarded ? '✓ Logged · XP earned' : '✓ Logged · repeat item, no duplicate XP'}</span>` : `<button class="primary" id="logItem">Log this item · +${XP_PER_LOGGED_ITEM} XP</button>`}<button class="secondary-button" id="clearScan">Clear result</button></div></div>` : '<div style="text-align:center;padding:28px 8px;color:var(--text-muted)"><div style="font-size:34px">🔎</div><p>Choose a sample or image to see helpful sorting and reuse tips.</p><p>Logging an item earns XP. It records curiosity only, not verified recycling.</p></div>';
-    return `${pageHead('CURIOUS MINDS, CLEANER PLANET', 'Waste scanner', 'Choose a sample, upload a photo, or use your camera. Demo suggestions are made from the selected item label only.')}<div class="scanner-grid"><section class="panel"><div class="panelhead"><div><div class="eyebrow">STEP 1 · PICK AN ITEM</div><h3>Show us what you found</h3></div></div><input type="file" id="imageFile" accept="image/*" hidden><button class="drop" id="drop">${previewUrl ? `<img class="upload-img" src="${previewUrl}" alt="Selected waste item">` : '<span><span class="upl">📷</span><b>Choose a photo</b>Tap to browse · JPG, PNG, WEBP · max 8 MB</span>'}</button><div class="scanner-actions"><button class="secondary-button" id="uploadButton">Upload photo</button><button class="secondary-button" id="cameraButton">Use camera</button>${cameraStream ? '<button class="secondary-button" id="stopCamera">Stop camera</button>' : ''}</div><div id="cameraMount">${cameraStream ? '<div class="camera-wrap"><video id="cameraVideo" autoplay playsinline muted></video></div><button class="primary" id="captureButton" style="margin-top:9px">Capture photo</button>' : ''}</div><p class="camera-status" role="status">${escapeHTML(cameraMessage || 'Camera access is optional. Upload and sample choices also work when a camera is unavailable.')}</p><div class="eyebrow">TRY A SAMPLE ITEM</div><div class="sample-list">${samples.map(sample => `<button class="sample-button" data-sample="${sample.id}">${sample.emoji} ${escapeHTML(sample.name)}</button>`).join('')}</div><div id="scanError"></div><p class="profile-note">This demo never uploads your photo. It uses only a sample label or file name, not image recognition.</p></section><section class="panel"><div class="eyebrow">STEP 2 · EXPLORE AND LOG</div><h3>What we discovered</h3><div id="scanResult">${resultMarkup}</div></section></div><div class="callout" style="margin-top:13px">💡 Results are suggestions. Check local rules and ask an adult about sharp, chemical, battery, or electronic items.</div>`;
+    const creature = record ? ecoCreatures.find(item => item.id === (creatureForCategory[record.category] || 'wonder')) : null;
+    const catchMarkup = record && lastSpiritCatch?.recordId === record.id ? `<div class="spirit-catch" role="status"><span>✨</span><div><b>${escapeHTML(lastSpiritCatch.name)} joined your Eco-Dex!</b><small>${lastSpiritCatch.stage ? `Stage ${lastSpiritCatch.stage} · +${lastSpiritCatch.xp} spirit XP` : 'New encounter recorded'}</small></div><span>🌿</span></div>` : '';
+    const resultMarkup = record ? `<div class="result ${lastSpiritCatch?.recordId === record.id ? 'catch-flash' : ''}"><div class="result-top"><span style="font-size:30px">${record.emoji || detail.emoji}</span><span class="result-category">${escapeHTML(record.category)}</span></div><div class="encounter-indicator"><span>✨</span><div><b>Potential encounter · ${escapeHTML(creature.name)}</b><small>Based on the selected label; please confirm the category.</small></div></div>${catchMarkup}<h2>${escapeHTML(record.name)}</h2><p><b>Likely material:</b> ${escapeHTML(record.category)} · <span class="demo">DEMO SUGGESTION</span></p><p class="profile-note">Simulated from your file name or chosen sample; image pixels are not analyzed. No image leaves this browser.</p><h4>Reuse ideas</h4><ul>${detail.reuse.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul><h4>Recycling guidance</h4><p>${escapeHTML(detail.recycle)}</p><div class="notice">🛡 ${escapeHTML(detail.safety)}</div><label class="profile-note" for="correctCat">Correct the category if needed</label><select id="correctCat">${Object.keys(categoryDetails).map(category => `<option ${record.category === category ? 'selected' : ''}>${escapeHTML(category)}</option>`).join('')}</select>${productIdeasMarkup(record)}<div class="result-actions">${record.logged ? `<span class="log-status">${record.rewarded ? '✓ Captured & sorted · XP earned' : '✓ Item explored · no repeat XP'}</span>` : `<button class="primary catch-button" id="logItem">✨ Capture &amp; Sort · +${XP_PER_LOGGED_ITEM} XP</button>`}<button class="secondary-button" id="clearScan">Clear result</button></div><p class="profile-note">Capture records your selected category and sorting activity; it does not verify recycling or disposal.</p></div>` : '<div style="text-align:center;padding:28px 8px;color:var(--text-muted)"><div style="font-size:34px">🔎</div><p>Choose a sample or image to see helpful sorting and reuse tips.</p><p>Capture & Sort records your choice and unlocks the matching spirit.</p></div>';
+    return `${pageHead('CURIOUS MINDS, CLEANER PLANET', 'Waste scanner', 'Choose a sample, upload a photo, or use your camera. Demo suggestions are made from the selected item label only.')}<div class="scanner-grid"><section class="panel"><div class="panelhead"><div><div class="eyebrow">STEP 1 · PICK AN ITEM</div><h3>Show us what you found</h3></div></div><input type="file" id="imageFile" accept="image/*" hidden><button class="drop" id="drop">${previewUrl ? `<img class="upload-img" src="${previewUrl}" alt="Selected waste item">` : '<span><span class="upl">📷</span><b>Choose a photo</b>Tap to browse · JPG, PNG, WEBP · max 8 MB</span>'}</button><div class="scanner-actions"><button class="secondary-button" id="uploadButton">Upload photo</button><button class="secondary-button" id="cameraButton">Use camera</button>${cameraStream ? '<button class="secondary-button" id="stopCamera">Stop camera</button>' : ''}</div><div id="cameraMount">${cameraStream ? '<div class="camera-wrap encounter-camera"><video id="cameraVideo" autoplay playsinline muted></video><div class="scan-reticle" aria-hidden="true"><i></i><span></span></div><div class="scan-detect"><span class="scan-live-dot"></span>CAMERA READY · DEMO SORT</div></div><button class="primary" id="captureButton" style="margin-top:9px">Capture for encounter</button>' : ''}</div><p class="camera-status" role="status">${escapeHTML(cameraMessage || 'Camera access is optional. Upload and sample choices also work when a camera is unavailable.')}</p><div class="eyebrow">TRY A SAMPLE ITEM</div><div class="sample-list">${samples.map(sample => `<button class="sample-button" data-sample="${sample.id}">${sample.emoji} ${escapeHTML(sample.name)}</button>`).join('')}</div><div id="scanError"></div><p class="profile-note">This demo never uploads your photo. It uses only a sample label or file name, not image recognition.</p></section><section class="panel"><div class="eyebrow">STEP 2 · EXPLORE AND LOG</div><h3>Encounter & guidance</h3><div id="scanResult">${resultMarkup}</div></section></div><div class="callout" style="margin-top:13px">💡 Results are suggestions. Check local rules and ask an adult about sharp, chemical, battery, or electronic items.</div>`;
   }
   function missionsPage() {
     const filtered = missions.filter(mission => (missionFilter === 'ALL' || mission.category === missionFilter) && mission.title.toLowerCase().includes(missionSearch.toLowerCase()));
@@ -359,8 +468,13 @@
     record.rewarded = true;
     state.actionHistory.push({ date: today(), type: 'scan-log', title: record.name, itemCount: 1 });
     awardXP(XP_PER_LOGGED_ITEM, `Logged scanner item: ${record.name}`);
+    const capture = recordCreatureCapture(record.category, record.sourceKey);
+    if (capture) {
+      lastSpiritCatch = { recordId: record.id, name: capture.creature.name, stage: capture.stage, xp: capture.xp };
+      window.setTimeout(() => { if (lastSpiritCatch?.recordId === record.id) { lastSpiritCatch = null; if (currentPage === 'scanner') render(); } }, 2300);
+    }
     render();
-    toast(`Item logged! +${XP_PER_LOGGED_ITEM} XP · exploration only 🔎`);
+    toast(capture ? `${capture.creature.name} joined your Eco-Dex! +${XP_PER_LOGGED_ITEM + capture.xp} XP ✨` : `Item logged! +${XP_PER_LOGGED_ITEM} XP · exploration only 🔎`);
   }
   function completeRecycledProduct(scanId, productId) {
     const record = state.scanHistory.find(scan => scan.id === scanId);
@@ -373,9 +487,11 @@
     record.projectCompletedAt = today();
     state.recycledItemKeys.push(record.sourceKey);
     state.actionHistory.push({ date: today(), type: 'reuse', title: idea.name, itemCount: 1, sourceKey: record.sourceKey });
+    const categoryCapture = recordCreatureCapture(record.category, record.sourceKey);
+    const wonderCapture = recordCreatureCapture('Upcycle', record.sourceKey);
     awardXP(25, `Recycled product: ${idea.name}`);
     render();
-    toast(`Project completed! +25 XP · price estimate unlocked ♻️`);
+    toast(`Project complete! +25 XP${categoryCapture || wonderCapture ? ' · Eco-Dex progress ✨' : ''} · price estimate unlocked ♻️`);
   }
   async function useCamera() {
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -420,6 +536,10 @@
     document.querySelectorAll('[data-filter]').forEach(button => { button.onclick = () => { missionFilter = button.dataset.filter; render(); }; });
     document.querySelectorAll('[data-leader]').forEach(button => { button.onclick = () => { leaderboardMode = button.dataset.leader; render(); }; });
     document.querySelectorAll('[data-globe-player]').forEach(button => { button.onclick = () => { selectedGlobePlayer = Number(button.dataset.globePlayer) || 0; render(); }; });
+    document.querySelectorAll('[data-radar-claim]').forEach(button => { button.onclick = () => claimRadarSpot(button.dataset.radarClaim); });
+    document.querySelectorAll('[data-radar-select]').forEach(button => { button.onclick = () => { const target = document.querySelector(`[data-radar-claim="${button.dataset.radarSelect}"]`); target?.scrollIntoView({ behavior: 'smooth', block: 'center' }); target?.focus({ preventScroll: true }); }; });
+    const locationButton = $('#useLocation');
+    if (locationButton) locationButton.onclick = findNearbyLocation;
     const helperToggle = $('#helperToggle');
     if (helperToggle) helperToggle.onclick = () => { assistantOpen = !assistantOpen; renderAssistant(); };
     document.querySelectorAll('[data-helper-prompt]').forEach(button => { button.onclick = () => askEcoHelper(button.dataset.helperPrompt); });
@@ -480,8 +600,8 @@
     };
     const reset = $('#resetProgress');
     if (reset) reset.onclick = () => {
-      if (!confirm('Reset your EcoQuest profile, XP, scans, quiz scores, and mission progress on this browser?')) return;
-      state = makeDefaults(); save(); lastScanId = null; hideScanResult = false; previewUrl = ''; quizIndex = 0; quizChoice = null; quizCorrect = 0; quizFinished = false; render(); toast('Demo progress reset. Your theme preference is unchanged.');
+      if (!confirm('Reset your EcoQuest profile, XP, scans, Eco-Dex, claimed Eco-Radar drops, quiz scores, and mission progress on this browser?')) return;
+      state = makeDefaults(); save(); lastScanId = null; hideScanResult = false; previewUrl = ''; radarPosition = null; radarStatus = 'Demo Neighborhood is ready. Nearby pins are simulated for play.'; lastSpiritCatch = null; assistantMessages.length = 0; quizIndex = 0; quizChoice = null; quizCorrect = 0; quizFinished = false; render(); toast('Demo progress reset. Your theme preference is unchanged.');
     };
   }
   function answerQuestion(index) {
@@ -526,6 +646,40 @@
     renderAssistant();
     $('#helperInput')?.focus();
   }
+  function findNearbyLocation() {
+    if (!navigator.geolocation) {
+      radarPosition = null;
+      radarStatus = 'Location is unavailable here. Demo Neighborhood stays ready for offline play.';
+      render(); toast('Using Demo Neighborhood.'); return;
+    }
+    radarStatus = 'Requesting permission…';
+    render();
+    try {
+      navigator.geolocation.getCurrentPosition(position => {
+        radarPosition = { lat: position.coords.latitude, lon: position.coords.longitude };
+        radarStatus = 'Your location centers simulated demo drops for this session. Coordinates are not saved or sent.';
+        render(); toast('Nearby demo radar centered for this session.');
+      }, () => {
+        radarPosition = null;
+        radarStatus = 'Location was not available or permitted. Demo Neighborhood works without it.';
+        render(); toast('Location unavailable; using Demo Neighborhood.');
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+    } catch {
+      radarPosition = null;
+      radarStatus = 'Location is restricted in this browser. Demo Neighborhood works without it.';
+      render(); toast('Using Demo Neighborhood.');
+    }
+  }
+  function claimRadarSpot(id) {
+    const spot = radarSpots.find(item => item.id === id);
+    if (!spot || state.claimedRadarSpots.includes(id)) return;
+    state.claimedRadarSpots.push(id);
+    state.actionHistory.push({ date: today(), type: 'radar-demo', title: `Demo check-in: ${spot.name}`, itemCount: 0 });
+    const capture = recordCreatureCapture(spot.category, `radar:${id}`);
+    awardXP(spot.xp, `Eco-Radar demo drop: ${spot.name}`);
+    render();
+    toast(`${spot.name} claimed! +${spot.xp} XP${capture ? ` · ${capture.creature.name} discovered` : ''} 🧭`);
+  }
   function renderAssistant() {
     const root = $('#assistantRoot');
     if (!root) return;
@@ -543,7 +697,7 @@
     if (!$('#page')) return;
     $('#crumb').textContent = pageTitles[currentPage];
     $('#streakCount').textContent = state.streak;
-    const pages = { home: homePage, scanner: scannerPage, missions: missionsPage, quiz: quizPage, leaderboard: leaderboardPage, impact: impactPage, profile: profilePage };
+    const pages = { home: homePage, scanner: scannerPage, missions: missionsPage, quiz: quizPage, leaderboard: leaderboardPage, impact: impactPage, profile: profilePage, ecodex: ecoDexPage, radar: radarPage };
     $('#page').innerHTML = pages[currentPage]();
     document.querySelectorAll('[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === currentPage));
     bindPageActions();
@@ -551,7 +705,7 @@
     renderAssistant();
   }
 
-  const pageTitles = { home: 'Home', scanner: 'Waste scanner', missions: 'Eco missions', quiz: 'Quick quiz', leaderboard: 'Leaderboard', impact: 'My impact', profile: 'My profile' };
+  const pageTitles = { home: 'Home', scanner: 'Waste scanner', missions: 'Eco missions', quiz: 'Quick quiz', leaderboard: 'Leaderboard', impact: 'My impact', profile: 'My profile', ecodex: 'Eco-Dex', radar: 'Eco-Radar' };
   $('#hamb').onclick = () => $('#sidebar').classList.toggle('open');
   $('#streakBtn').onclick = () => toast(`You’re on a ${state.streak} day eco streak! 🔥`);
   $('#themeToggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
